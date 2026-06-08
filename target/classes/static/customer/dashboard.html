@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ShopsNearby</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/customer/dashboard.html">
+                🛒 <span>Shops</span>Nearby
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    <li class="nav-item">
+                        <span class="navbar-text" id="navUserName"></span>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light btn-sm" onclick="logout()">
+                            <i class="bi bi-box-arrow-right me-1"></i>Logout
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-value" id="orderCount">0</div>
+                    <div class="stat-label">My Orders</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card amber">
+                    <div class="stat-icon">🏪</div>
+                    <div class="stat-value" id="shopsCount">0</div>
+                    <div class="stat-label">Nearby Shops <span id="villageText"></span></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card blue">
+                    <div class="stat-icon">🔍</div>
+                    <div class="stat-value"><i class="bi bi-search fs-4"></i></div>
+                    <div class="stat-label">Search Products Below</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section mb-4">
+            <div class="search-title"><i class="bi bi-search me-2 text-success"></i>Search Products</div>
+            <div class="row g-2">
+                <div class="col-md-5">
+                    <input type="text" class="form-control" id="searchQuery"
+                           placeholder="What are you looking for? e.g. milk, rice..."
+                           onkeypress="if(event.key==='Enter') searchProducts()">
+                </div>
+                <div class="col-md-4">
+                    <input type="text" class="form-control" id="searchVillage"
+                           placeholder="Village/Town (optional)">
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" onclick="searchProducts()">
+                        <i class="bi bi-search me-2"></i>Search
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Results -->
+        <div id="resultsSection" style="display:none;" class="mb-4">
+            <div class="page-header">
+                <h4><i class="bi bi-grid me-2"></i>Search Results</h4>
+                <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('resultsSection').style.display='none'">
+                    <i class="bi bi-x-lg me-1"></i>Close
+                </button>
+            </div>
+            <div id="searchResults"></div>
+        </div>
+
+        <!-- My Orders -->
+        <div class="table-card">
+            <div class="section-title d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bag me-2 text-success"></i>My Orders</span>
+                <button class="btn btn-sm btn-outline-primary" onclick="loadMyOrders()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Shop</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+                                Loading orders...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop Detail Modal -->
+    <div class="modal fade" id="shopDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-shop me-2"></i>Shop Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="shopDetailBody">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-success" role="status"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Place Order Modal -->
+    <div class="modal fade" id="placeOrderModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-cart-plus me-2"></i>Place Order at <span id="orderShopName"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Select Product</label>
+                            <select class="form-select" id="productSelect">
+                                <option value="">Loading products...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Quantity</label>
+                            <input type="number" class="form-control" id="productQty" value="1" min="1">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button class="btn btn-success w-100" onclick="addToCart()">
+                                <i class="bi bi-plus-circle me-1"></i>Add
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Cart</label>
+                        <div id="cartItemsDiv" class="border rounded p-3" style="min-height:60px;">
+                            <p class="text-muted mb-0">No items added yet</p>
+                        </div>
+                        <div class="text-end mt-2 fw-bold fs-5 text-success">
+                            Total: <span id="cartTotal">₹0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Delivery Address</label>
+                        <input type="text" class="form-control" id="deliveryAddress" placeholder="Your delivery address">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Notes (optional)</label>
+                        <textarea class="form-control" id="orderNotes" rows="2"
+                                  placeholder="Any special instructions..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" onclick="submitOrder()">
+                        <i class="bi bi-check-circle me-2"></i>Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/customer.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', loadCustomerDashboard);
+    </script>
+</body>
+</html>

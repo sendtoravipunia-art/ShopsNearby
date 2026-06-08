@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopkeeper Dashboard - ShopsNearby</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/shopkeeper/dashboard.html">
+                🛒 <span>Shops</span>Nearby
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/shopkeeper/dashboard.html">
+                            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/shopkeeper/shop-setup.html">
+                            <i class="bi bi-shop me-1"></i>My Shop
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/shopkeeper/products.html">
+                            <i class="bi bi-box-seam me-1"></i>Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/shopkeeper/orders.html">
+                            <i class="bi bi-bag me-1"></i>Orders
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav align-items-lg-center gap-2">
+                    <li class="nav-item">
+                        <span class="navbar-text" id="navUserName"></span>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light btn-sm" onclick="logout()">
+                            <i class="bi bi-box-arrow-right me-1"></i>Logout
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <!-- No Shop Alert -->
+        <div id="noShopAlert" class="alert alert-warning d-none mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Welcome!</strong> You haven't set up your shop yet.
+            <a href="/shopkeeper/shop-setup.html" class="alert-link ms-2">Set up your shop now →</a>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-value" id="totalProducts">0</div>
+                    <div class="stat-label">Total Products</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card amber">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-value" id="pendingOrders">0</div>
+                    <div class="stat-label">Pending Orders</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card blue">
+                    <div class="stat-icon">🛒</div>
+                    <div class="stat-value" id="totalOrders">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+                <a href="/shopkeeper/shop-setup.html" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm text-center p-3 h-100" style="border-radius:12px; transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+                        <i class="bi bi-shop text-success fs-2 mb-2"></i>
+                        <div class="fw-semibold">Setup Shop</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3 col-6">
+                <a href="/shopkeeper/products.html" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm text-center p-3 h-100" style="border-radius:12px; transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+                        <i class="bi bi-plus-circle text-success fs-2 mb-2"></i>
+                        <div class="fw-semibold">Add Products</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3 col-6">
+                <a href="/shopkeeper/orders.html" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm text-center p-3 h-100" style="border-radius:12px; transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+                        <i class="bi bi-bag-check text-success fs-2 mb-2"></i>
+                        <div class="fw-semibold">View Orders</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3 col-6">
+                <a href="/shopkeeper/products.html" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm text-center p-3 h-100" style="border-radius:12px; transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+                        <i class="bi bi-list-check text-success fs-2 mb-2"></i>
+                        <div class="fw-semibold">Manage Products</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="table-card">
+            <div class="section-title d-flex justify-content-between align-items-center mb-3">
+                <span><i class="bi bi-clock-history me-2 text-success"></i>Recent Orders</span>
+                <a href="/shopkeeper/orders.html" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentOrdersBody">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+                                Loading...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/shopkeeper.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', loadShopkeeperDashboard);
+    </script>
+</body>
+</html>
