@@ -129,7 +129,7 @@ http://localhost:8080
 
 ## 👨‍💻 Author
 
-**Vikas Punia**
+**Ravi Punia**
 - GitHub: [@sendtoravipunia-art](https://github.com/sendtoravipunia-art)
 
 ---
